@@ -3006,7 +3006,6 @@ class IpaddrUnitTest(unittest.TestCase):
             hash(ipaddress.IPv6Address('fe80::1%eth1')))
 
 
-
 class TestModule(unittest.TestCase):
     def test_deprecated_module_attributes(self):
         support.check_deprecated_module_attributes(
