@@ -2984,6 +2984,28 @@ class IpaddrUnitTest(unittest.TestCase):
             ).__hash__()
         )
 
+    # gh-162850 Hash collisions for IPv6 addresses, networks and
+    # interfaces differing by a multiple of 2**61 - 1
+    def testV6HashRandomized(self):
+        modulus = 2**61 - 1
+        base = int(ipaddress.IPv6Address('2001:db8::'))
+        addresses = [ipaddress.IPv6Address(base + k * modulus)
+                     for k in range(3)]
+        self.assertEqual(len({hash(a) for a in addresses}), 3)
+        networks = [ipaddress.IPv6Network(
+                        f'{ipaddress.IPv6Address(base + k * modulus)}/128')
+                    for k in range(3)]
+        self.assertEqual(len({hash(n) for n in networks}), 3)
+        interfaces = [ipaddress.IPv6Interface(
+                          f'{ipaddress.IPv6Address(base + k * modulus)}/128')
+                      for k in range(3)]
+        self.assertEqual(len({hash(i) for i in interfaces}), 3)
+        # The scope id still affects the IPv6 address hash.
+        self.assertNotEqual(
+            hash(ipaddress.IPv6Address('fe80::1%eth0')),
+            hash(ipaddress.IPv6Address('fe80::1%eth1')))
+
+
 
 class TestModule(unittest.TestCase):
     def test_deprecated_module_attributes(self):
