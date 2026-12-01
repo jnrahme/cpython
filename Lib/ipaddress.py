@@ -1532,9 +1532,7 @@ class IPv4Interface(IPv4Address):
             return False
 
     def __hash__(self):
-        # See _BaseNetwork.__hash__ for why the ints are hashed as hex.
-        return hash((hex(self._ip), self._prefixlen,
-                     hex(int(self.network.network_address))))
+        return hash((self._ip, self._prefixlen, int(self.network.network_address)))
 
     __reduce__ = _IPAddressBase.__reduce__
 
